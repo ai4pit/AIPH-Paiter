@@ -1,69 +1,72 @@
-# AIPH2 Dashboard — Claude Code Brief
+# AIPH2 Dashboard
 
 ## Cel projektu
 
 Osobisty dashboard dla uczestnika kursu **AI Product Heroes 2** (edycja kwiecień–maj 2026).
-Zastępuje rozproszone materiały z trzech platform (Circle.so, QuestLog, CalGet) w jeden spójny panel z wbudowanym AI asystentem.
+Zastępuje rozproszone materiały z trzech platform (Circle.so, QuestLog, CalGet) w jeden spójny panel.
 
 ## Stack
 
-- **Vite + React 18** + **TypeScript**
-- **Tailwind CSS v3** (utility-first, bez custom design system)
-- **Claude API** (`claude-sonnet-4-20250514`) — wbudowany chatbot
-- Deploy: **GitHub Pages** via `gh-pages` package
-- State: `localStorage` (brak backendu, brak auth)
+- **Vite + React 19** + **TypeScript**
+- **Tailwind CSS v3** (utility-first)
+- **Asystent kursu:** claude.ai Project (zewnętrzny) — używa `course-context.md` jako Knowledge
+- **Deploy:** GitHub Pages (gh-pages) lub Vercel — `vite.config.ts` ma `base` warunkowy
+- **State:** `localStorage` (brak backendu, brak auth, brak API key)
 
-## Struktura projektu
+## Struktura
 
 ```
-aiph2-dashboard/
-├── CLAUDE.md              ← ten plik
+AIPH-Paiter/
+├── CLAUDE.md
+├── course-context.md      ← knowledge dla claude.ai Project (MUSI być sync z src/data/)
 ├── index.html
 ├── package.json
 ├── vite.config.ts
-├── tailwind.config.ts
-├── tsconfig.json
-├── .env.example           ← VITE_ANTHROPIC_API_KEY=
-├── .gitignore
+├── tailwind.config.js
 └── src/
     ├── main.tsx
     ├── App.tsx
     ├── data/
-    │   ├── quests.ts      ← wszystkie questy z QuestLog
-    │   ├── sessions.ts    ← harmonogram sesji LIVE
-    │   ├── links.ts       ← linki Drive/Docs per tydzień
-    │   └── tools.ts       ← narzędzia wymienione na wykładach
+    │   ├── quests.ts      ← lekcje + questy + side questy + ankiety; jedno źródło prawdy
+    │   ├── links.ts       ← płaska lista linków z lessonId / general
+    │   ├── lessons.ts     ← helpery: getLessons(), getLessonMaterials(), getLessonQuests()
+    │   └── tools.ts       ← narzędzia z wykładów
     ├── components/
     │   ├── Layout.tsx
-    │   ├── Header.tsx     ← stats bar: LVL, XP, dni do cert
-    │   ├── AlertToday.tsx ← banner dzisiejszej sesji
+    │   ├── Header.tsx
+    │   ├── AlertToday.tsx
     │   ├── TabNav.tsx
-    │   ├── tabs/
-    │   │   ├── LinksTab.tsx    ← linki Drive/Docs/Nagrania per tydzień
-    │   │   ├── QuestsTab.tsx   ← QuestLog tracker z checkboxami
-    │   │   ├── SessionsTab.tsx ← harmonogram wszystkich sesji LIVE
-    │   │   ├── ToolsTab.tsx    ← narzędzia z wykładów
-    │   │   └── CertTab.tsx     ← wymagania certyfikatu
-    │   └── bot/
-    │       ├── ChatBot.tsx     ← floating chat button + panel
-    │       ├── ChatMessage.tsx
-    │       └── useChat.ts      ← hook do Claude API
+    │   ├── LessonTimeline.tsx  ← timeline z gałęziami (używany w Linki + Sesje)
+    │   └── tabs/
+    │       ├── LinksTab.tsx
+    │       ├── QuestsTab.tsx
+    │       ├── SessionsTab.tsx
+    │       ├── ToolsTab.tsx
+    │       └── CertTab.tsx
     ├── hooks/
-    │   ├── useProgress.ts  ← localStorage progress state
+    │   ├── useProgress.ts ← localStorage progress (klucz: aiph2-progress-v1)
     │   └── useDaysLeft.ts
-    └── types/
-        └── index.ts
+    └── types/index.ts
 ```
+
+## Model danych — kluczowa zasada
+
+`quests.ts` to jedyne źródło prawdy. Każdy element typu `LEKCJA` lub `AIPH EXTRA` JEST lekcją (id = lessonId). Inne typy (`QUEST`, `SIDE QUEST`, `ANKIETA`) wskazują parent lekcję przez pole `lessonId`. Linki w `links.ts` analogicznie — `lessonId` lub flaga `general: true`.
+
+Sesje LIVE są derived z lekcji (filter LEKCJA + AIPH EXTRA, kolejność = kolejność w array). Brak osobnego `sessions.ts`.
 
 ## Deploy
 
 ```bash
+# GitHub Pages
 npm run deploy
+
+# Vercel (CLI)
+vercel --prod
 ```
 
-URL: `https://ai4pit.github.io/AIPH-Paiter/`
+**Vite base path:** automatyczny — `/` na Vercelu (env `VERCEL=1`), `/AIPH-Paiter/` lokalnie i na GH Pages.
 
-## API key
+## Aktualizacja `course-context.md`
 
-Skopiuj `.env.example` do `.env` i wklej `VITE_ANTHROPIC_API_KEY=sk-ant-...`.
-Klucz NIGDY nie jest commitowany (w `.gitignore`).
+Po każdej zmianie w `src/data/*.ts` zregeneruj `course-context.md` (ręcznie lub przez Claude w sesji). Plik jest Knowledge'm w claude.ai Project — bez aktualnych danych asystent się myli.

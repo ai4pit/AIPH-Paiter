@@ -8,7 +8,6 @@ import QuestsTab from './components/tabs/QuestsTab'
 import SessionsTab from './components/tabs/SessionsTab'
 import ToolsTab from './components/tabs/ToolsTab'
 import CertTab from './components/tabs/CertTab'
-import ChatBot from './components/bot/ChatBot'
 import type { TabKey } from './types'
 
 export default function App() {
@@ -26,7 +25,6 @@ export default function App() {
         {tab === 'tools'    && <ToolsTab />}
         {tab === 'cert'     && <CertTab />}
       </div>
-      <ChatBot />
     </Layout>
   )
 }
