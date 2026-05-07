@@ -10,7 +10,7 @@ Zastępuje rozproszone materiały z trzech platform (Circle.so, QuestLog, CalGet
 - **Vite + React 19** + **TypeScript**
 - **Tailwind CSS v3** (utility-first)
 - **Asystent kursu:** claude.ai Project (zewnętrzny) — używa `course-context.md` jako Knowledge
-- **Deploy:** GitHub Pages (gh-pages) lub Vercel — `vite.config.ts` ma `base` warunkowy
+- **Deploy:** Vercel (auto-deploy z `main`) — produkcja na https://aiph-paiter.vercel.app
 - **State:** `localStorage` (brak backendu, brak auth, brak API key)
 
 ## Struktura
@@ -57,15 +57,12 @@ Sesje LIVE są derived z lekcji (filter LEKCJA + AIPH EXTRA, kolejność = kolej
 
 ## Deploy
 
-```bash
-# GitHub Pages
-npm run deploy
+Push do `main` → Vercel automatycznie buduje i deployuje.
 
-# Vercel (CLI)
+Manualny deploy z CLI:
+```bash
 vercel --prod
 ```
-
-**Vite base path:** automatyczny — `/` na Vercelu (env `VERCEL=1`), `/AIPH-Paiter/` lokalnie i na GH Pages.
 
 ## Aktualizacja `course-context.md`
 
